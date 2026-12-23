@@ -27,6 +27,7 @@ def posterior(model, h, f):
 
 
 def main():
+    (ROOT.parent / 'report').mkdir(exist_ok=True)
     from matplotlib import pyplot as plt
     plt.rcParams.update({'font.family':['Microsoft YaHei','DejaVu Sans'], 'font.size':11,
                          'pdf.fonttype':42, 'axes.spines.top':False,'axes.spines.right':False})

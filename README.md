@@ -1,21 +1,21 @@
-# 随机过程期末作业 · 第 17 组
+# 随机过程期末作业
 
 **历史观测与气象预报对光伏功率预测的影响**
 
-本组的实验代码和运行说明集中在 [**`group17/` 目录**](group17/)。
+本组的实验代码和运行说明集中在 [**`pv-forecast/` 目录**](pv-forecast/)。
 
-**[实验说明与复现步骤](group17/README.md)**　·　**[准备课程数据](group17/README.md#准备数据)**　·　**[查看逐日回测结果](group17/README.md#公开训练数据上的逐日回测)**
+**[实验说明与复现步骤](pv-forecast/README.md)**　·　**[准备课程数据](pv-forecast/README.md#准备数据)**　·　**[查看逐日回测结果](pv-forecast/README.md#公开训练数据上的逐日回测)**
 
 > [!IMPORTANT]
-> **第三题最终提交模型　[group17/q3/solution.py](group17/q3/solution.py)**
+> **第三题最终提交模型　[pv-forecast/q3/solution.py](pv-forecast/q3/solution.py)**
 >
-> [`fit`](group17/q3/solution.py#L146) 用训练数据估计模型参数，[`predict`](group17/q3/solution.py#L227) 一次返回次日 96 个时点的功率预测。运行方法见 [第三题快速验证](group17/README.md#快速验证第三题)。
+> [`fit`](pv-forecast/q3/solution.py#L146) 用训练数据估计模型参数，[`predict`](pv-forecast/q3/solution.py#L227) 一次返回次日 96 个时点的功率预测。运行方法见 [第三题快速验证](pv-forecast/README.md#快速验证第三题)。
 
 | 题目 | 实验内容 | 代码入口 |
 | --- | --- | --- |
-| 第一题 | 复现 PVOD 滚动预测流程 | [运行滚动评测](group17/q12/reproduce.py) |
-| 第二题 | 比较不同天气条件下三种方法的误差 | [方法比较](group17/q12/compare.py) · [误差分析](group17/q12/research.py) |
-| 第三题 | 研究历史观测和预报波动对预测精度的影响 | [三状态模型](group17/q3/solution.py) · [对照实验](group17/q3/research.py) · [消融实验](group17/q3/validate_final.py) |
+| 第一题 | 复现 PVOD 滚动预测流程 | [运行滚动评测](pv-forecast/q12/reproduce.py) |
+| 第二题 | 比较不同天气条件下三种方法的误差 | [方法比较](pv-forecast/q12/compare.py) · [误差分析](pv-forecast/q12/research.py) |
+| 第三题 | 研究历史观测和预报波动对预测精度的影响 | [三状态模型](pv-forecast/q3/solution.py) · [对照实验](pv-forecast/q3/research.py) · [消融实验](pv-forecast/q3/validate_final.py) |
 
 ---
 

@@ -47,7 +47,7 @@ def main():
             for day in range(cutoff if cutoff < 333 else 334, end):
                 h = g.iloc[(day-7)*96:day*96].copy()
                 label = g.iloc[day*96:(day+1)*96]
-                f = label.iloc[:, :5].copy()
+                f = label[['site', 'time', 'capacity_mw', 'nwp_ghi', 'nwp_temp']].copy()
                 assert (len(h), len(f)) == (672, 96) and h.time.max() < f.time.min()
                 assert not {'lmd_ghi', 'power_mw', 'lmd_temp'} & set(f.columns)
                 pred = dict(ridge=baseline.predict(ridge, h, f), analog=analog.predict(old, h, f),
@@ -60,16 +60,24 @@ def main():
                     assert y.shape == (96,) and np.isfinite(y).all()
                 assert ((pred['final'] >= 0) & (pred['final'] <= cap)).all()
                 score = {name: float(np.mean(np.abs(y-truth)/cap)*100) for name,y in pred.items()}
+                # Post-hoc diagnostic only. All six predictions already exist.
+                delta = abs(label.lmd_ghi.mean() - h.lmd_ghi.iloc[-96:].mean())
+                group = 'stable' if delta <= 60 else 'large_change'
                 results.append(dict(cutoff=cutoff, site=site, day=day, date=str(f.time.iloc[0].date()),
-                                    sparse=(day-cutoff)%8 == 7, **score))
+                                    sparse=(day-cutoff)%8 == 7, **score, scenario=group))
                 points.append(f[['site','time','capacity_mw']].assign(cutoff=cutoff, truth=truth, **pred))
     cases = pd.DataFrame(results)
-    old_cases = pd.read_csv(ROOT/'research_results/daily_cases.csv')
-    check = cases.merge(old_cases, on=['date', 'site', 'cutoff'], validate='one_to_one')
-    assert len(check) == len(cases) == 813
-    np.testing.assert_allclose(check.ridge_x, check.ridge_y, atol=1e-10)
-    np.testing.assert_allclose(check.analog, check.history7, atol=1e-10)
-    cases = cases.merge(old_cases[['date','site','scenario']], on=['date','site'], validate='one_to_one')
+    keys = ['date', 'site', 'cutoff']
+    assert len(cases) == 813 and not cases.duplicated(keys).any()
+    # An independent replay can cross-check this run, but is not a prerequisite.
+    reference_path = ROOT / 'research_results' / 'daily_cases.csv'
+    if reference_path.exists():
+        other = pd.read_csv(reference_path)
+        check = cases.merge(other, on=keys, validate='one_to_one')
+        assert len(check) == len(other) == len(cases)
+        np.testing.assert_allclose(check.ridge_x, check.ridge_y, rtol=0, atol=1e-10)
+        np.testing.assert_allclose(check.analog, check.history7, rtol=0, atol=1e-10)
+        assert (check.scenario_x == check.scenario_y).all()
     cases.to_csv(OUT/'cases.csv', index=False)
     pd.concat(points).to_csv(OUT/'predictions.csv', index=False)
     mainset = cases[cases.cutoff < 333]

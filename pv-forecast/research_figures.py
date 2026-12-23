@@ -17,6 +17,7 @@ COLORS=['#2166ac','#e08214','#238b45','#9a3d87']
 
 
 def save(fig,name):
+    OUT.mkdir(exist_ok=True)
     fig.tight_layout(pad=.6)
     fig.savefig(OUT/(name+'.pdf'),bbox_inches='tight',pad_inches=.04)
     fig.savefig(OUT/(name+'.png'),dpi=180,bbox_inches='tight',pad_inches=.04)

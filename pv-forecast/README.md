@@ -1,4 +1,4 @@
-# 随机过程期末作业 · 第 17 组
+# 随机过程期末作业
 
 **历史观测与气象预报对光伏功率预测的影响**
 
@@ -16,10 +16,10 @@
 以下命令用 Windows PowerShell 演示。将老师发放的 `Wanxiang_PV_Student.zip` 放在仓库文件夹旁边。从仓库根目录执行命令。
 
 ```powershell
-python group17/prepare.py ../Wanxiang_PV_Student.zip
+python pv-forecast/prepare.py ../Wanxiang_PV_Student.zip
 ```
 
-[准备脚本](prepare.py)只读取学生包里的三个文件。它将 `train.csv` 和原始 `run.py` 放进 `group17/q3/`，把课程自带的 `solution.py` 保存为 `baseline.py`。小组的 `q3/solution.py` 保持不变。前两题使用的 `station00.csv` 随上游仓库提供。
+[准备脚本](prepare.py)只读取学生包里的三个文件。它将 `train.csv` 和原始 `run.py` 放进 `pv-forecast/q3/`，把课程自带的 `solution.py` 保存为 `baseline.py`。小组的 `q3/solution.py` 保持不变。前两题使用的 `station00.csv` 随上游仓库提供。
 
 ## 快速验证第三题
 
@@ -28,14 +28,35 @@ python group17/prepare.py ../Wanxiang_PV_Student.zip
 ```powershell
 py -3.14 -m venv .venv/score
 $score = (Resolve-Path .venv/score/Scripts/python.exe).Path
-& $score -m pip install -r group17/q3/requirements.txt
-Push-Location group17/q3
+& $score -m pip install -r pv-forecast/q3/requirements.txt
+Push-Location pv-forecast/q3
 & $score run.py
 & $score check_interface.py
 Pop-Location
 ```
 
 课程默认的 12 个站日上，昨日同期法的 nMAE 为 **2.4727%**，三状态模型为 **1.3155%**。接口测试另用 36 个样本检查 3,456 个输出、样本调用顺序和时间平移对预测的影响。
+
+### 只用公开训练数据复算第三题
+
+完成上面的准备后，从仓库根目录执行。这里直接调用课程原始评测接口，无需下载已有的回测结果。
+
+```powershell
+& $score pv-forecast/q3/validate_final.py
+& $score pv-forecast/q3/verify_scores.py
+& $score pv-forecast/q3/replay_blocks.py
+```
+
+前两个脚本生成四轮预测，核对源文件和 78,048 个时点的实测值，并重新计算 813 个站日的六种方法误差。最后一个脚本按每站 12 个八天样本做三轮回测，每轮在预测期前拟合一次。各项指标都包含夜间。结果写入 `pv-forecast/q3/final_results/`。
+
+| 每轮首末预测日 | 站日数 | 课程岭回归 | 七天相似日法 | 三状态模型 |
+| --- | ---: | ---: | ---: | ---: |
+| 3 月 26 日至 6 月 22 日 | 36 | 4.1646% | 3.5580% | 3.1181% |
+| 6 月 30 日至 9 月 26 日 | 36 | 3.5156% | 2.6047% | 2.4214% |
+| 10 月 4 日至 12 月 31 日 | 36 | 2.7955% | 1.9915% | 1.7333% |
+| **三轮合计** | **108** | **3.4919%** | **2.7181%** | **2.4243%** |
+
+表中为 `block_scores.csv` 中 `shift=0` 的日程。把抽样日期整体提前一至七天，三轮的三站平均误差仍低于两种对照。分站看，原日程后两轮的 C 站是七天相似日法更准。各日程的训练期有重叠，结果只用于比较抽样日期的影响。
 
 ## 复现实验
 
@@ -44,20 +65,20 @@ Pop-Location
 ```powershell
 py -3.11 -m venv .venv/study
 $study = (Resolve-Path .venv/study/Scripts/python.exe).Path
-& $study -m pip install -r group17/q12/requirements.txt
+& $study -m pip install -r pv-forecast/q12/requirements.txt
 $env:OMP_NUM_THREADS = '1'
 $env:OPENBLAS_NUM_THREADS = '1'
 $env:LOKY_MAX_CPU_COUNT = '4'
 
 git worktree add --detach ../Wanxiang-upstream 065315cc5542dcdc6963332a47c5f21e691dbae8
-& $study group17/q12/reproduce.py ../Wanxiang-upstream
-& $study group17/q12/research.py
+& $study pv-forecast/q12/reproduce.py ../Wanxiang-upstream
+& $study pv-forecast/q12/research.py
 ```
 
-第一条实验命令会自动运行第二题的 `compare.py`。第三题分别运行抽样评测、逐日对照、三状态模型评测和逐点分数核对。后续脚本会读取前面生成的结果，请按顺序执行。
+第一条实验命令会自动运行第二题的 `compare.py`。下面的命令复现第三题的完整对照实验，包括相似日法、隐马尔可夫模型、三状态模型和消融实验。`research.py` 会读取 `evaluate.py` 的结果，随后再次运行 `validate_final.py` 时会交叉核对两种对照方法和天气分组。
 
 ```powershell
-Push-Location group17/q3
+Push-Location pv-forecast/q3
 & $study evaluate.py
 & $study research.py
 & $study validate_final.py
@@ -74,19 +95,19 @@ Pop-Location
 | 4 月 4 日至 11 月 29 日 | 720 | 3.4284% | 2.7658% | **2.3716%** |
 | 12 月全月 | 93 | 2.0672% | 1.6745% | **1.4755%** |
 
-前三轮共 720 个站日，其中前两轮用于模型开发。判断天气状态时去掉预报的短时波动，三状态模型的 nMAE 从 2.3716% 升至 2.8179%。课程正式盲测另由教师在后续数据上离线评分。
+前三轮共 720 个站日，前两轮用于开发三状态模型。输入精度修正实验使用了后两轮的部分日期，原始输入下修正前后的预测逐点一致。判断天气状态时去掉预报的短时波动，三状态模型的 nMAE 从 2.3716% 升至 2.8179%。课程正式盲测另由教师在后续数据上离线评分。
 
 ### 补充分析与绘图
 
-完成上述三题后，从仓库根目录运行。图表写入 `group17/report/`，中文字体优先使用微软雅黑。分块重抽样使用随机种子 42，HMM 初始聚类使用 11、29、47，预报扰动实验使用 1703。
+完成上述三题后，从仓库根目录运行。图表写入 `pv-forecast/report/`，中文字体优先使用微软雅黑。分块重抽样使用随机种子 42，HMM 初始聚类使用 11、29、47，预报扰动实验使用 1703。
 
 ```powershell
-New-Item -ItemType Directory -Force group17/report | Out-Null
-& $study group17/q3/sensitivity.py
-& $study group17/q3/audit.py
-& $study group17/q3/diagnose_final.py
-& $study group17/q3/robustness.py
-& $study group17/research_figures.py
+New-Item -ItemType Directory -Force pv-forecast/report | Out-Null
+& $study pv-forecast/q3/sensitivity.py
+& $study pv-forecast/q3/audit.py
+& $study pv-forecast/q3/diagnose_final.py
+& $study pv-forecast/q3/robustness.py
+& $study pv-forecast/research_figures.py
 ```
 
 ## 数据与方法来源

@@ -1,5 +1,7 @@
 [中文](README.md) | [English](README.en.md)
 
+> **随机过程期末作业 · 第 17 组**　[实验说明与复现步骤](group17/README.md) · [前两题代码](group17/q12/) · [第三题预测模型](group17/q3/solution.py)
+
 <div align="center">
 
 # 🌙 明月 · 万象

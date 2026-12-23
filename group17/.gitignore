@@ -1,0 +1,18 @@
+# Course handouts and baseline restored locally by prepare.py
+/q3/run.py
+/q3/baseline.py
+*.zip
+*.csv
+
+# Intermediate results and plots
+/q12/official/
+/q12/research_results/
+/q3/*_results/
+/report/
+*.json
+*.pdf
+*.png
+*.pptx
+*.txt
+!requirements*.txt
+*.log

@@ -6,7 +6,7 @@
 
 我们用 PVOD 的一座电站比较历史功率与气象预报的预测效果，再用三座模拟电站检验历史观测在天气平稳和突变时的作用。第三题的[提交模型](q3/solution.py)依据前一天的观测和次日预报，估计偏暗、波动和明亮三种光照状态的概率，一次给出次日 96 个时点的功率预测，单位为 MW。
 
-| 实验 | 代码入口 | 主要结果文件 |
+| 实验 | 代码入口 | 运行后生成的主要结果 |
 | --- | --- | --- |
 | 第一题 · 复现滚动预测 | [reproduce.py](q12/reproduce.py) | `q12/official/test_comparison_scores.csv` |
 | 第二题 · 按辐照度差异比较三种方法 | [compare.py](q12/compare.py)、[research.py](q12/research.py) | `q12/scenarios.csv`、`q12/research_results/` |
@@ -15,17 +15,16 @@
 
 ## 准备数据
 
-以下命令用 Windows PowerShell 演示。将老师发放的 `Wanxiang_PV_Student.zip` 放在仓库文件夹旁边。从仓库根目录执行命令。
+从 GitHub [下载完整仓库 ZIP](https://github.com/wocao-bin/Wanxiang/archive/refs/heads/main.zip) 并解压，或用 Git 克隆仓库。下列命令使用 Windows PowerShell，从包含 `packages/` 和 `pv-forecast/` 的仓库根目录开始。所需数据已随仓库提供，解压后可以直接进入下一节。
 
-```powershell
-python pv-forecast/prepare.py ../Wanxiang_PV_Student.zip
-```
+- 前两题使用仓库内的 [PVOD 电站数据](../packages/energy-expert/dataset/PVOD/station00.csv)。
+- 第三题的 [`q3/run.py`](q3/run.py) 和 [`q3/train.csv`](q3/train.csv) 是课程发放的原版评测程序和公开训练数据。课程原始 `solution.py` 保存为 [`q3/baseline.py`](q3/baseline.py)，小组提交的模型为 [`q3/solution.py`](q3/solution.py)。
 
-[准备脚本](prepare.py)只读取学生包里的三个文件。它将 `train.csv` 和原始 `run.py` 放进 `pv-forecast/q3/`，把课程自带的 `solution.py` 保存为 `baseline.py`。小组的 `q3/solution.py` 保持不变。前两题使用的 `station00.csv` 随上游仓库提供。
+如需核对或恢复第三题的三份课程文件，可将老师发放的 `Wanxiang_PV_Student.zip` 放在仓库目录旁，执行 `python pv-forecast/prepare.py ../Wanxiang_PV_Student.zip`。[核对脚本](prepare.py)会逐字节比较已有文件，只补回缺失文件。
 
 ## 快速验证第三题
 
-预测接口为 `fit(train)` 和 `predict(models, history, forecast)`。每次输入同一电站过去 7 天的 672 条历史记录，以及次日 96 条气象预报。快速验证只需 NumPy 和 pandas。下例使用 Python 3.14。
+预测接口为 `fit(train)` 和 `predict(models, history, forecast)`。每次输入同一电站过去 7 天的 672 条历史记录，以及次日 96 条气象预报。快速验证使用 Python 3.14 和 [NumPy、pandas 依赖清单](q3/requirements.txt)。若已装好依赖，在 `pv-forecast/q3/` 下执行 `python run.py` 即可查看默认验证分数。
 
 ```powershell
 py -3.14 -m venv .venv/score
@@ -62,7 +61,7 @@ Pop-Location
 
 ## 复现实验
 
-这里使用独立的 Python 3.11 环境。前两题按报告记录的[上游版本](https://github.com/SLAI-wanxiang-automl/Wanxiang/tree/065315cc5542dcdc6963332a47c5f21e691dbae8)运行。首次运行时用 `git worktree` 在仓库旁边建立该版本的工作目录，后续可以复用。请使用完整克隆，以便 Git 找到该提交。
+完整实验使用独立的 Python 3.11 环境，三道题的依赖版本见 [`q12/requirements.txt`](q12/requirements.txt)。前两题默认读取仓库自带的 [`packages/energy-expert/`](../packages/energy-expert/)，该目录与报告记录的[上游版本](https://github.com/SLAI-wanxiang-automl/Wanxiang/tree/065315cc5542dcdc6963332a47c5f21e691dbae8)一致。下载 ZIP 后也能运行，无需另建 Git 工作目录。
 
 ```powershell
 py -3.11 -m venv .venv/study
@@ -72,8 +71,7 @@ $env:OMP_NUM_THREADS = '1'
 $env:OPENBLAS_NUM_THREADS = '1'
 $env:LOKY_MAX_CPU_COUNT = '4'
 
-git worktree add --detach ../Wanxiang-upstream 065315cc5542dcdc6963332a47c5f21e691dbae8
-& $study pv-forecast/q12/reproduce.py ../Wanxiang-upstream
+& $study pv-forecast/q12/reproduce.py
 & $study pv-forecast/q12/research.py
 ```
 

@@ -1,8 +1,7 @@
-# Course handouts and baseline restored locally by prepare.py
-/q3/run.py
-/q3/baseline.py
+# Keep the public course training set, exclude generated data.
 *.zip
 *.csv
+!/q3/train.csv
 
 # Intermediate results and plots
 /q12/official/

@@ -4,14 +4,16 @@
 
 **[查看实验报告（PDF，21 页）](pv-forecast/docs/随机过程期末作业-实验报告-宗昕-高晗博-丁天姿.pdf)**　·　**[下载汇报 PPT（10 页，7 分钟）](pv-forecast/docs/随机过程期末作业-汇报-宗昕-高晗博-丁天姿.pptx?raw=true)**
 
-本组的实验代码和运行说明集中在 [**`pv-forecast/` 目录**](pv-forecast/)。
+本组的实验代码和运行说明集中在 [**`pv-forecast/` 目录**](pv-forecast/)。[下载完整仓库 ZIP](https://github.com/wocao-bin/Wanxiang/archive/refs/heads/main.zip) 后，解压并按说明安装依赖，即可复现三道题。前两题使用仓库自带的 `packages/energy-expert/`，请保留完整目录。
 
-**[实验说明与复现步骤](pv-forecast/README.md)**　·　**[准备课程数据](pv-forecast/README.md#准备数据)**　·　**[查看逐日回测结果](pv-forecast/README.md#公开训练数据上的逐日回测)**
+**[运行环境、依赖与复现步骤](pv-forecast/README.md)**　·　**[课程数据与文件](pv-forecast/README.md#准备数据)**　·　**[查看逐日回测结果](pv-forecast/README.md#公开训练数据上的逐日回测)**
 
 > [!IMPORTANT]
 > **第三题最终提交模型　[pv-forecast/q3/solution.py](pv-forecast/q3/solution.py)**
 >
 > [`fit`](pv-forecast/q3/solution.py#L146) 用训练数据估计模型参数，[`predict`](pv-forecast/q3/solution.py#L227) 一次返回次日 96 个时点的功率预测。运行方法见 [第三题快速验证](pv-forecast/README.md#快速验证第三题)。
+>
+> 课程原版 [`run.py`](pv-forecast/q3/run.py)、[基线程序](pv-forecast/q3/baseline.py) 和 [公开训练数据](pv-forecast/q3/train.csv) 与提交模型放在同一目录。
 
 | 题目 | 实验内容 | 代码入口 |
 | --- | --- | --- |

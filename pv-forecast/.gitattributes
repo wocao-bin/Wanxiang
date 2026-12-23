@@ -1,0 +1,4 @@
+# Preserve the exact bytes supplied in the course archive on all platforms.
+q3/run.py -text
+q3/baseline.py -text
+q3/train.csv -text

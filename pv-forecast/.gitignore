@@ -16,3 +16,7 @@
 *.txt
 !requirements*.txt
 *.log
+
+# Published course report and presentation
+!/docs/report.pdf
+!/docs/slides.pptx

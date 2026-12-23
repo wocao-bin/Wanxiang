@@ -2,6 +2,8 @@
 
 **历史观测与气象预报对光伏功率预测的影响**
 
+**[查看实验报告（PDF，21 页）](pv-forecast/docs/report.pdf)**　·　**[下载汇报 PPT（10 页，7 分钟）](pv-forecast/docs/slides.pptx?raw=true)**
+
 本组的实验代码和运行说明集中在 [**`pv-forecast/` 目录**](pv-forecast/)。
 
 **[实验说明与复现步骤](pv-forecast/README.md)**　·　**[准备课程数据](pv-forecast/README.md#准备数据)**　·　**[查看逐日回测结果](pv-forecast/README.md#公开训练数据上的逐日回测)**
